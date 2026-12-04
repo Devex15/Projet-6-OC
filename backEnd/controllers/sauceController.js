@@ -7,7 +7,7 @@ exports.getAllSauces = (req, res, next) => {
     Sauce.find()
         .then(sauces => {
             /*console.log("🟢 Sauces récupérées :", sauces); */
-            res.status(200).json(sauces);
+          res.status(200).json(sauces);
         })
         .catch(error => {
             console.error("🔴 Erreur dans getAllSauces :", error);
@@ -262,7 +262,7 @@ exports.likeSauce = async (req, res) => {
     // L'identifiant provient du JWT vérifié par le middleware.
     /* userId évalue req.user : S'il est présent const userId = req.user.userID ( userId qui vient du JWT)
       si pas de req.user, le JS s'arrête */
-    const userId = req.user && req.user.userId;
+   const userId = req.user && req.user.userId;
 
     // 2. Récupération des données de la requête
     const like = req.body.like;
@@ -395,3 +395,6 @@ exports.likeSauce = async (req, res) => {
         });
     }
 };
+
+
+

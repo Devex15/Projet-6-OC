@@ -31,9 +31,9 @@ exports.user = (req, res, next) => {
 const sauceSchema = Joi.object({
     userId: Joi.string().trim().length(24).required(),
     name: Joi.string().trim().min(4).max(10).required(),
-    description: Joi.string().trim().required(),
-    manufacturer: Joi.string().trim().required(),
-    mainPepper: Joi.string().trim().required(),
+    description: Joi.string().trim().min(2).max(45).required(),
+    manufacturer: Joi.string().trim().min(2).max(45).required(),
+    mainPepper: Joi.string().trim().min(2).max(45).required(),
     imageUrl: Joi.string().uri().optional(),
     heat: Joi.number().integer().min(1).max(10).required()
 });
@@ -119,3 +119,4 @@ exports.like = (req, res, next) => {
     console.log("🟢 like - Données validées :", value);
     next();
 };
+

@@ -1,39 +1,64 @@
 const multer = require('multer');
 const path = require('path');
 
-// Seuls les formats d'image autorisés
+// Formats d'images autorisés
 const MIME_TYPES = {
-  'image/jpg': 'jpg',
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
+    'image/jpg': 'jpg',
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp'
 };
 
-// Multer – stockage direct sans conversion
+// On définit une adresse absolue et non relative du dossier de stockage image
+const imageDirectory = path.resolve(__dirname, '..', 'images');
+
+// Configuration du stockage
 const storage = multer.diskStorage({
-  destination: (req, file, callback) => {
-    callback(null, 'images'); // Dossier de stockage
-  },
-  filename: (req, file, callback) => {
-    const name = file.originalname.split(' ').join('_').split('.')[0];
-    const extension = MIME_TYPES[file.mimetype];
-    const timestamp = Math.floor(Date.now() / 1000);
-    const finalName = `${name}_${timestamp}.${extension}`;
-    callback(null, finalName);
-  }
+
+    // Dossier de destination
+    destination: (req, file, callback) => {
+        callback(null, imageDirectory); // Dossier de stockage 
+    },
+
+    // Génération d'un nom de fichier unique avec un timestamp
+    filename: (req, file, callback) => {
+      const name = file.originalname.split(' ').join('_').split('.')[0];
+      const extension = MIME_TYPES[file.mimetype];
+      const timestamp = Math.floor(Date.now() / 1000);
+      const finalName = `${name}_${timestamp}.${extension}`;
+      callback(null, finalName);
+    }
 });
 
+// Filtrage des fichiers
 const fileFilter = (req, file, callback) => {
-  if (MIME_TYPES[file.mimetype]) {
-    callback(null, true);
-  } else {
-    callback(new Error('Seuls les formats JPG, JPEG, PNG et WEBP sont autorisés.'));
-  }
+
+    if (MIME_TYPES[file.mimetype]) {
+        callback(null, true);
+    } else {
+        const error = new Error(
+            'Seuls les formats JPG, JPEG, PNG et WEBP sont autorisés.'
+        );
+
+        error.status = 415;
+        callback(error);
+    }
 };
 
-const upload = multer({ storage, fileFilter }).single('image');
+// Configuration de Multer
+const upload = multer({
 
-module.exports = {
-  upload,
-};
+    storage: storage,
+
+    fileFilter: fileFilter,
+
+    // Limitation des images téléchargées
+    limits: {
+        fileSize: 1 * 1024 * 1024, // 1 Mo maximum
+    }
+
+}).single('image');
+
+module.exports = {upload};
+
 
