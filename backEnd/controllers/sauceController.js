@@ -3,16 +3,28 @@ const path = require('path');
 const fs = require('fs').promises;
     
 // Récupère toutes les sauces
-exports.getAllSauces = (req, res, next) => {
-    Sauce.find()
-        .then(sauces => {
-            /*console.log("🟢 Sauces récupérées :", sauces); */
-          res.status(200).json(sauces);
-        })
-        .catch(error => {
-            console.error("🔴 Erreur dans getAllSauces :", error);
-            res.status(500).json({ message: "Erreur serveur lors de votre demande" });
+exports.getAllSauces = async (req, res) => {
+
+    try {
+
+        // 1. Récupération des sauces dans MongoDB
+        const sauces = await Sauce.find()
+            .select('-usersLiked -usersDisliked');
+            /* on supprime les Id des userLiked et userDisliked afin de ne pas exposer des IDs d'utilisateurs:
+             : Respect de la confodentialité  */
+
+        // 2. Transmission des données au client
+        return res.status(200).json(sauces);
+
+    } catch (error) {
+
+        // 3. Gestion des erreurs
+        console.error("Erreur dans getAllSauces :", error);
+
+        return res.status(500).json({
+            message: "Erreur serveur lors de votre demande"
         });
+    }
 };
 
 // Récupère une sauce précise
